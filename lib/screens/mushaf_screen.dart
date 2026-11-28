@@ -688,7 +688,9 @@ class _MushafScreenState extends State<MushafScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Where you are: surah leads, position trails it.
+              // Where you are: the surah and position fill the middle, and the
+              // menu and close buttons keep their own fixed corners, so no
+              // title, however long, can move them.
               Row(
                 children: [
                   _barIcon(
@@ -696,26 +698,32 @@ class _MushafScreenState extends State<MushafScreen> {
                     t('mushaf.browse'),
                     () => _scaffoldKey.currentState?.openDrawer(),
                   ),
-                  Flexible(
-                    child: Text(
-                      surahLine,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.gold,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      '${t('mushaf.juz')} ${AppLocale.digits(page.juz)} · ${t('mushaf.page')} ${AppLocale.digits(page.number)}',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                      ),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            surahLine,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '${t('mushaf.juz')} ${AppLocale.digits(page.juz)} · ${t('mushaf.page')} ${AppLocale.digits(page.number)}',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   _barIcon(

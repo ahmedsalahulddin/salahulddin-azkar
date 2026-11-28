@@ -115,7 +115,7 @@ List<HomeShelf> buildShelves() => [
   _lessonsShelf(),
   _librarySheet(),
   _cardsShelf(),
-  ?_duasShelf(),
+  // The duas shelf is hidden until its screens are reworked.
 ];
 
 /// The duas shelf's cards mirror whatever the admin's base collection
@@ -124,6 +124,7 @@ List<HomeShelf> buildShelves() => [
 /// every other shelf. A reader's own additions live only behind "الكل"
 /// (DuasHomeScreen), not as individual home-screen cards, since they are
 /// personal and can grow without bound.
+// ignore: unused_element
 HomeShelf? _duasShelf() {
   final code = AppLocale.code;
   final categories = [
