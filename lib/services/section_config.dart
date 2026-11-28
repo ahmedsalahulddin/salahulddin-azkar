@@ -94,8 +94,12 @@ class SectionConfig {
     refresh();
   }
 
+  /// Tests that hand the settings in directly keep the network out of it.
+  @visibleForTesting
+  static bool debugOffline = false;
+
   static Future<void> refresh() async {
-    if (!AuthService.isConfigured) return;
+    if (debugOffline || !AuthService.isConfigured) return;
     try {
       await AuthService.init();
       final rows = await Supabase.instance.client
