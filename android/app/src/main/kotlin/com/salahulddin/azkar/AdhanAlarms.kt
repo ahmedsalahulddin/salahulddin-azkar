@@ -9,11 +9,15 @@ import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.VolumeProvider
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -105,6 +109,14 @@ class AdhanBootReceiver : BroadcastReceiver() {
 
 class AdhanService : Service() {
     private var player: MediaPlayer? = null
+    private var session: MediaSession? = null
+    private var startedAt = 0L
+    private val volumeWatcher = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context, intent: Intent) {
+            // Not the volume we set ourselves as the adhan starts.
+            if (System.currentTimeMillis() - startedAt > 1500) finish()
+        }
+    }
     private var focus: AudioFocusRequest? = null
     private var id = 0
     private var title = ""
@@ -150,8 +162,40 @@ class AdhanService : Service() {
         val n = notification(true, vibrate)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
             startForeground(id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(id, n)
+        startedAt = System.currentTimeMillis()
+        listenForVolumeKeys()
+        try {
+            val f = IntentFilter("android.media.VOLUME_CHANGED_ACTION")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                registerReceiver(volumeWatcher, f, Context.RECEIVER_EXPORTED) else registerReceiver(volumeWatcher, f)
+        } catch (e: Exception) {}
         play(src)
         return START_NOT_STICKY
+    }
+
+    /**
+     * A press of either volume button stops the adhan, the way a ringing
+     * alarm is silenced. The keys are delivered to the active media session
+     * that owns the volume, so this one takes them — also with the screen
+     * off and at the loudest or quietest setting, where no volume change
+     * would be broadcast.
+     */
+    private fun listenForVolumeKeys() {
+        try {
+            val s = MediaSession(this, "adhan")
+            s.setPlaybackToRemote(object : VolumeProvider(VOLUME_CONTROL_RELATIVE, 100, 50) {
+                override fun onAdjustVolume(direction: Int) {
+                    if (direction != 0) finish()
+                }
+            })
+            s.setPlaybackState(
+                PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 0, 1f).build(),
+            )
+            s.isActive = true
+            session = s
+        } catch (e: Exception) {
+            session = null
+        }
     }
 
     private fun play(src: String) {
@@ -188,6 +232,9 @@ class AdhanService : Service() {
     private fun finish() {
         player?.let { try { it.stop() } catch (_: Exception) {}; it.release() }
         player = null
+        session?.let { it.isActive = false; it.release() }
+        session = null
+        try { unregisterReceiver(volumeWatcher) } catch (e: Exception) {}
         val audio = getSystemService(AudioManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) focus?.let { audio.abandonAudioFocusRequest(it) }
         focus = null
@@ -200,6 +247,8 @@ class AdhanService : Service() {
     override fun onDestroy() {
         player?.release()
         player = null
+        session?.release()
+        session = null
         super.onDestroy()
     }
 }
