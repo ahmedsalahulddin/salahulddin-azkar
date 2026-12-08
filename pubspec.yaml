@@ -1,7 +1,7 @@
 name: salahulddin_azkar
 description: "salahulddin-AZKAR — أذكار المسلم والمصحف الشريف"
 publish_to: 'none'
-version: 1.6.67+109
+version: 1.6.68+110
 
 environment:
   sdk: ^3.11.5
