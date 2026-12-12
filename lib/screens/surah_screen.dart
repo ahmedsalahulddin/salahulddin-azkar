@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import '../constants/theme.dart';
+import '../services/continuous_listening.dart';
 import '../services/app_audio.dart';
 import '../data/quran_data.dart';
 import '../l10n/strings.dart';
@@ -95,6 +96,7 @@ class _SurahScreenState extends State<SurahScreen> {
   }
 
   Future<void> _load() async {
+    ContinuousListening.noteReading(_info.number);
     final s = await QuranService.surah(_info.number);
     final index = await QuranService.index();
     final stored = await StorageService.getFontSize();

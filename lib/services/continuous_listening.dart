@@ -113,6 +113,22 @@ class ContinuousListening {
     }
   }
 
+  /// The reader opened [number] to read it (the Mushaf or a surah screen), so
+  /// continuous listening starts there next time rather than where listening
+  /// last stopped. Ignored while its own playlist is loaded.
+  static Future<void> noteReading(int number) async {
+    if (active.value || number < 1 || number > 114) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      // Same surah as before: keep the ayah listening had reached.
+      if (prefs.getInt(_surahKey) == number) return;
+      await prefs.setInt(_surahKey, number);
+      await prefs.setInt(_ayahKey, 1);
+    } catch (_) {
+      // Listening then starts where it last was.
+    }
+  }
+
   static Future<void> _remember() async {
     try {
       final prefs = await SharedPreferences.getInstance();

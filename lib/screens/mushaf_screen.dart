@@ -7,6 +7,7 @@ import '../constants/theme.dart';
 import '../data/ayah_boxes.dart';
 import '../data/quran_data.dart';
 import '../l10n/strings.dart';
+import '../services/continuous_listening.dart';
 import '../services/bookmark_service.dart';
 import '../services/app_audio.dart';
 import '../services/connectivity_check.dart';
@@ -151,6 +152,7 @@ class _MushafScreenState extends State<MushafScreen> {
       _reciter = reciter;
       _repeat = repeat;
     });
+    _noteReading(_current);
     _prefetchAround(_current);
   }
 
@@ -164,11 +166,22 @@ class _MushafScreenState extends State<MushafScreen> {
       if (byHand) _selected = null;
     });
     StorageService.setLastMushafPage(i + 1);
+    _noteReading(i + 1);
     _prefetchAround(i + 1);
     // Turning the page never stops the recitation. A page turned by hand
     // only stops the pages from being pulled back to it, until the reader
     // returns to the page being recited.
     if (byHand) _following = i + 1 == _recitingPage;
+  }
+
+  /// The surah being read on [page]: the selected ayah's, else the last one
+  /// on the page (a surah starting mid-page is the one being turned to).
+  void _noteReading(int page) {
+    final pages = _pages;
+    if (pages == null || page < 1 || page > pages.length) return;
+    ContinuousListening.noteReading(
+      _selected?.surah ?? pages[page - 1].runs.last.surah,
+    );
   }
 
   void _prefetchAround(int page) {
