@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:share_plus/share_plus.dart';
@@ -159,19 +161,31 @@ class _MushafScreenState extends State<MushafScreen> {
   SurahInfo _surahInfo(int number) =>
       _index!.firstWhere((s) => s.number == number);
 
+  /// Two pages side by side, as an open Mushaf, on a wide web window.
+  bool _spread = false;
+
+  /// Where [page] sits in the page view.
+  int _viewIndex(int page) => _spread ? (page - 1) ~/ 2 : page - 1;
+
+  /// Whether the two pages share what is on screen.
+  bool _onScreen(int page) => _viewIndex(page) == _viewIndex(_current);
+
   void _onPageChanged(int i) {
     final byHand = _userSwiping;
     setState(() {
-      _current = i + 1;
+      // In a spread, keep the page already chosen if it is one of the two.
+      if (_viewIndex(_current) != i) _current = _spread ? i * 2 + 1 : i + 1;
       if (byHand) _selected = null;
     });
-    StorageService.setLastMushafPage(i + 1);
-    _noteReading(i + 1);
-    _prefetchAround(i + 1);
+    StorageService.setLastMushafPage(_current);
+    _noteReading(_current);
+    _prefetchAround(_current);
     // Turning the page never stops the recitation. A page turned by hand
     // only stops the pages from being pulled back to it, until the reader
     // returns to the page being recited.
-    if (byHand) _following = i + 1 == _recitingPage;
+    if (byHand) {
+      _following = _recitingPage != null && _onScreen(_recitingPage!);
+    }
   }
 
   /// The surah being read on [page]: the selected ayah's, else the last one
@@ -195,8 +209,56 @@ class _MushafScreenState extends State<MushafScreen> {
     _jumpTo(page);
   }
 
-  void _jumpTo(int page) =>
-      _controller.jumpToPage(page.clamp(1, QuranService.pageCount) - 1);
+  void _jumpTo(int page) {
+    final target = page.clamp(1, QuranService.pageCount);
+    setState(() => _current = target);
+    _controller.jumpToPage(_viewIndex(target));
+  }
+
+  /// The selected ayah, if it is printed on [page]: its boxes are that page's.
+  AyahBoxes? _selectedOn(MushafPage page) {
+    final s = _selected;
+    if (s == null) return null;
+    final here = page.runs.any(
+      (r) => r.surah == s.surah && s.ayah >= r.first && s.ayah <= r.last,
+    );
+    return here ? s : null;
+  }
+
+  Widget _sheet(List<MushafPage> pages, int i) => MushafPageSheet(
+    key: ValueKey(i),
+    page: pages[i],
+    surahInfo: _surahInfo,
+    selected: _onScreen(i + 1) ? _selectedOn(pages[i]) : null,
+    onAyahTapped: (a) => setState(() {
+      _current = i + 1;
+      _selected = a;
+      _chromeVisible = true;
+    }),
+    onBackgroundTapped: () => setState(() {
+      if (_selected != null) {
+        _selected = null;
+      } else {
+        _chromeVisible = !_chromeVisible;
+      }
+    }),
+  );
+
+  /// The odd page on the right and the even one on the left, each the shape
+  /// of a phone.
+  Widget _spreadOf(List<MushafPage> pages, int i) => LayoutBuilder(
+    builder: (context, box) {
+      final width = (box.maxHeight * 0.56).clamp(0.0, box.maxWidth / 2);
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final n in [i * 2, i * 2 + 1])
+            if (n < pages.length)
+              SizedBox(width: width, child: _sheet(pages, n)),
+        ],
+      );
+    },
+  );
 
   Future<void> _goToSurah(SurahInfo info) async =>
       _goToPage(await QuranService.pageOfSurah(info.number));
@@ -282,11 +344,15 @@ class _MushafScreenState extends State<MushafScreen> {
         // Navigate automatically when the recitation crosses a page
         // boundary — unless the reader has turned away to read elsewhere.
         if (_following && targetPage != _current && mounted) {
-          _controller.animateToPage(
-            targetPage - 1,
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-          );
+          final moves = !_onScreen(targetPage);
+          setState(() => _current = targetPage);
+          if (moves) {
+            _controller.animateToPage(
+              _viewIndex(targetPage),
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeInOut,
+            );
+          }
         }
 
         final boxes = await AyahBoxService.forPage(targetPage);
@@ -634,26 +700,59 @@ class _MushafScreenState extends State<MushafScreen> {
                       // every UI language.
                       child: Directionality(
                         textDirection: TextDirection.rtl,
-                        child: PageView.builder(
-                          controller: _controller,
-                          itemCount: pages.length,
-                          onPageChanged: _onPageChanged,
-                          itemBuilder: (context, i) => MushafPageSheet(
-                            page: pages[i],
-                            surahInfo: _surahInfo,
-                            selected: i + 1 == _current ? _selected : null,
-                            onAyahTapped: (a) => setState(() {
-                              _selected = a;
-                              _chromeVisible = true;
-                            }),
-                            onBackgroundTapped: () => setState(() {
-                              if (_selected != null) {
-                                _selected = null;
-                              } else {
-                                _chromeVisible = !_chromeVisible;
-                              }
-                            }),
-                          ),
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            final wide =
+                                kIsWeb &&
+                                box.maxWidth >= 800 &&
+                                box.maxWidth > box.maxHeight;
+                            if (wide != _spread) {
+                              _spread = wide;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted && _controller.hasClients) {
+                                  _controller.jumpToPage(_viewIndex(_current));
+                                }
+                              });
+                            }
+                            // Left is onwards, as the pages turn. A mouse drags them
+                            // on the web too.
+                            return CallbackShortcuts(
+                              bindings: {
+                                const SingleActivator(
+                                  LogicalKeyboardKey.arrowLeft,
+                                ): () => _controller.nextPage(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                ),
+                                const SingleActivator(
+                                  LogicalKeyboardKey.arrowRight,
+                                ): () => _controller.previousPage(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                ),
+                              },
+                              child: Focus(
+                                autofocus: true,
+                                child: ScrollConfiguration(
+                                  behavior: ScrollConfiguration.of(context)
+                                      .copyWith(
+                                        dragDevices: PointerDeviceKind.values
+                                            .toSet(),
+                                      ),
+                                  child: PageView.builder(
+                                    controller: _controller,
+                                    itemCount: wide
+                                        ? (pages.length + 1) ~/ 2
+                                        : pages.length,
+                                    onPageChanged: _onPageChanged,
+                                    itemBuilder: (context, i) => wide
+                                        ? _spreadOf(pages, i)
+                                        : _sheet(pages, i),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),

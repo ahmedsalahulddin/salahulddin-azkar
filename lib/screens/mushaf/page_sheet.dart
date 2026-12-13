@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../constants/theme.dart';
 import '../../data/ayah_boxes.dart';
@@ -97,79 +98,109 @@ class _MushafPageSheetState extends State<MushafPageSheet> {
       valueListenable: FrameTuning.revision,
       builder: (context, tuning, _) => ValueListenableBuilder<MushafPalette>(
         valueListenable: MushafPalettes.current,
-        builder: (context, palette, _) => ValueListenableBuilder<MushafFrame>(
+        builder: (context, chosen, _) => ValueListenableBuilder<MushafFrame>(
           valueListenable: MushafFrames.current,
-          builder: (context, frame, _) => Container(
-            margin: const EdgeInsets.all(_sheetMargin),
-            decoration: BoxDecoration(
-              color: palette.paper,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final size = Size(constraints.maxWidth, constraints.maxHeight);
-                // Exactly what the ornament needs, and no more. Inflating this
-                // to fit the captions gave them a line of their own and pushed
-                // the page up off centre; they are drawn over the border now,
-                // on its own level, the way a printed page prints them.
-                final band = frame.insetFor(size) * FrameTuning.of('scale');
+          builder: (context, frame, _) {
+            // The web's image element cannot be recoloured, so a dark paper
+            // would hide the black ink: fall back to the first, light one.
+            final palette = kIsWeb && chosen.invert
+                ? MushafPalette.cream
+                : chosen;
+            return Container(
+              margin: const EdgeInsets.all(_sheetMargin),
+              decoration: BoxDecoration(
+                color: palette.paper,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = Size(
+                    constraints.maxWidth,
+                    constraints.maxHeight,
+                  );
+                  // Exactly what the ornament needs, and no more. Inflating this
+                  // to fit the captions gave them a line of their own and pushed
+                  // the page up off centre; they are drawn over the border now,
+                  // on its own level, the way a printed page prints them.
+                  final band = frame.insetFor(size) * FrameTuning.of('scale');
 
-                // The screen is three parts and nothing else: the top bar, the
-                // page, the bottom bar. The border sits on the bottom edge of
-                // one and the top edge of the other, and the ayat fill
-                // everything between — so the bars are not covering the border,
-                // they are where it begins and ends.
-                // Both bars are measured from the edge of the screen, while
-                // everything here is laid out inside the sheet's own margin —
-                // so that margin comes off, or the border sits three low.
-                MushafChrome.seed(MediaQuery.viewPaddingOf(context));
-                final chromeTop = (MushafChrome.topHeight.value - _sheetMargin)
-                    .clamp(0.0, size.height);
-                final chromeBottom =
-                    (MushafChrome.bottomHeight.value - _sheetMargin).clamp(
-                      0.0,
-                      size.height,
-                    );
+                  // The screen is three parts and nothing else: the top bar, the
+                  // page, the bottom bar. The border sits on the bottom edge of
+                  // one and the top edge of the other, and the ayat fill
+                  // everything between — so the bars are not covering the border,
+                  // they are where it begins and ends.
+                  // Both bars are measured from the edge of the screen, while
+                  // everything here is laid out inside the sheet's own margin —
+                  // so that margin comes off, or the border sits three low.
+                  MushafChrome.seed(MediaQuery.viewPaddingOf(context));
+                  final chromeTop =
+                      (MushafChrome.topHeight.value - _sheetMargin).clamp(
+                        0.0,
+                        size.height,
+                      );
+                  final chromeBottom =
+                      (MushafChrome.bottomHeight.value - _sheetMargin).clamp(
+                        0.0,
+                        size.height,
+                      );
 
-                return Stack(
-                  // Expand, or the page is handed loose constraints and sizes
-                  // itself to the image's own thousand-odd pixels. It then lays
-                  // out against a box that is not the one on screen, and every
-                  // tap maps to the wrong ayah — which is how the action bar
-                  // stopped responding.
-                  fit: StackFit.expand,
-                  children: [
-                    Padding(
-                      // Named so a test can read where the page actually landed
-                      // rather than assume the knobs reached it.
-                      key: const Key('mushaf-page-inset'),
-                      padding: EdgeInsets.fromLTRB(
-                        0,
-                        (chromeTop + FrameTuning.of('top')).clamp(
-                          0.0,
-                          size.height / 3,
+                  return Stack(
+                    // Expand, or the page is handed loose constraints and sizes
+                    // itself to the image's own thousand-odd pixels. It then lays
+                    // out against a box that is not the one on screen, and every
+                    // tap maps to the wrong ayah — which is how the action bar
+                    // stopped responding.
+                    fit: StackFit.expand,
+                    children: [
+                      Padding(
+                        // Named so a test can read where the page actually landed
+                        // rather than assume the knobs reached it.
+                        key: const Key('mushaf-page-inset'),
+                        padding: EdgeInsets.fromLTRB(
+                          0,
+                          (chromeTop + FrameTuning.of('top')).clamp(
+                            0.0,
+                            size.height / 3,
+                          ),
+                          0,
+                          (chromeBottom + FrameTuning.of('bottom')).clamp(
+                            0.0,
+                            size.height / 3,
+                          ),
                         ),
-                        0,
-                        (chromeBottom + FrameTuning.of('bottom')).clamp(
-                          0.0,
-                          size.height / 3,
-                        ),
+                        child: _page(palette),
                       ),
-                      child: _page(palette),
-                    ),
-                    _frame(frame, palette, band, size, chromeTop, chromeBottom),
-                  ],
-                );
-              },
-            ),
-          ),
+                      _frame(
+                        frame,
+                        palette,
+                        band,
+                        size,
+                        chromeTop,
+                        chromeBottom,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
   Widget _page(MushafPalette palette) {
+    if (kIsWeb) {
+      return MushafPageImage(
+        url: MushafImageService.urlFor(widget.page.number),
+        boxes: _boxes,
+        selected: widget.selected,
+        onAyahTapped: widget.onAyahTapped,
+        onBackgroundTapped: widget.onBackgroundTapped,
+        marks: _marks,
+      );
+    }
     return FutureBuilder<File?>(
       future: _image,
       builder: (context, snapshot) {

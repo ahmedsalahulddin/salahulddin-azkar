@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../services/mushaf_image_service.dart';
 import '../data/ayah_boxes.dart';
 
 /// The printed page with an ayah-selection layer over it.
@@ -10,7 +11,9 @@ import '../data/ayah_boxes.dart';
 /// that space before hit testing, which keeps selection accurate at any screen
 /// size and at any zoom level.
 class MushafPageImage extends StatefulWidget {
-  final File file;
+  /// The downloaded page. Null on the web, where [url] is shown instead.
+  final File? file;
+  final String? url;
   final List<AyahBoxes> boxes;
   final AyahBoxes? selected;
   final ValueChanged<AyahBoxes?> onAyahTapped;
@@ -31,7 +34,8 @@ class MushafPageImage extends StatefulWidget {
 
   const MushafPageImage({
     super.key,
-    required this.file,
+    this.file,
+    this.url,
     required this.boxes,
     required this.selected,
     required this.onAyahTapped,
@@ -45,7 +49,7 @@ class MushafPageImage extends StatefulWidget {
 }
 
 class _MushafPageImageState extends State<MushafPageImage> {
-  late FileImage _provider;
+  late ImageProvider _provider;
   ImageStreamListener? _listener;
   ImageStream? _stream;
   Size? _intrinsic;
@@ -53,18 +57,31 @@ class _MushafPageImageState extends State<MushafPageImage> {
   @override
   void initState() {
     super.initState();
-    _provider = FileImage(widget.file);
+    _load();
+  }
+
+  /// On the web the image host allows no cross-origin reads, so the browser
+  /// shows it in an image element of its own; its size cannot be read back,
+  /// and every page of this set is the same 1024 x 1656.
+  void _load() {
+    if (widget.file == null) {
+      _intrinsic = const Size(
+        MushafImageService.imageWidth + 0.0,
+        MushafImageService.imageWidth * MushafImageService.imageAspect,
+      );
+      return;
+    }
+    _provider = FileImage(widget.file!);
     _resolve();
   }
 
   @override
   void didUpdateWidget(MushafPageImage old) {
     super.didUpdateWidget(old);
-    if (old.file.path != widget.file.path) {
+    if (old.file?.path != widget.file?.path || old.url != widget.url) {
       _dropStream();
-      _provider = FileImage(widget.file);
       _intrinsic = null;
-      _resolve();
+      _load();
     }
   }
 
@@ -165,7 +182,17 @@ class _MushafPageImageState extends State<MushafPageImage> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image(image: _provider, fit: BoxFit.contain),
+              if (widget.file != null)
+                Image(image: _provider, fit: BoxFit.contain)
+              else
+                // Taps are read by the detector around it, not by the element.
+                IgnorePointer(
+                  child: Image.network(
+                    widget.url!,
+                    fit: BoxFit.contain,
+                    webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+                  ),
+                ),
               if (image != null && widget.selected != null)
                 CustomPaint(
                   painter: _HighlightPainter(
