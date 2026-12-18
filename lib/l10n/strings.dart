@@ -1559,6 +1559,10 @@ const _ar = <String, String>{
   'mushaf.tafsirsAndTranslationsTitle': 'التفاسير والتراجم',
   'mushaf.tafsirsBundledNote':
       'الميسّر والمختصر مضمّنان أصلاً. نزّل البقية لتعمل بلا إنترنت.',
+  'mushaf.pageNotLoaded':
+      'لم تُحمَّل صفحة المصحف. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.',
+  'mushaf.retryPage': 'إعادة المحاولة',
+  'mushaf.readAsText': 'اقرأها نصًا مؤقتًا',
   'mushaf.tapAyahFirst': 'اضغط على آية أولاً لتبدأ التلاوة منها',
   'mushaf.theAyah': 'الآية',
   'mushaf.theNobleQuran': 'القرآن الكريم',
@@ -3322,6 +3326,10 @@ const _en = <String, String>{
   'mushaf.tafsirsAndTranslationsTitle': 'Tafsirs and translations',
   'mushaf.tafsirsBundledNote':
       'Al-Muyassar and Al-Mukhtasar are already included. Download the rest to work offline.',
+  'mushaf.pageNotLoaded':
+      'The Mushaf page did not load. Check your connection and try again.',
+  'mushaf.retryPage': 'Try again',
+  'mushaf.readAsText': 'Read as text for now',
   'mushaf.tapAyahFirst': 'Tap an ayah first to start reciting from it',
   'mushaf.theAyah': 'Ayah',
   'mushaf.theNobleQuran': 'The Noble Quran',

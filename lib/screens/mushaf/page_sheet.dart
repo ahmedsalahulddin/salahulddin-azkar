@@ -6,6 +6,7 @@ import '../../data/ayah_boxes.dart';
 import '../../data/hizb_data.dart';
 import '../../data/quran_data.dart';
 import '../../l10n/strings.dart';
+import '../../services/app_locale.dart';
 import '../../services/mushaf_image_service.dart';
 import '../../widgets/frame_tuning.dart';
 import '../../widgets/mushaf_chrome.dart';
@@ -213,7 +214,9 @@ class _MushafPageSheetState extends State<MushafPageSheet> {
           );
         }
         final file = snapshot.data;
-        if (file == null) return _textFallback(palette);
+        if (file == null) {
+          return _showText ? _textFallback(palette) : _unavailable(palette);
+        }
 
         return InvertedInk(
           active: palette.invert,
@@ -227,6 +230,59 @@ class _MushafPageSheetState extends State<MushafPageSheet> {
           ),
         );
       },
+    );
+  }
+
+  /// The reader asked for the text while the printed page cannot be had.
+  bool _showText = false;
+
+  void _retry() => setState(() {
+    _showText = false;
+    _image = MushafImageService.fetch(widget.page.number);
+  });
+
+  /// The printed page could not be fetched. Offers another try rather than
+  /// quietly swapping in typeset text, whose lines do not match the Mushaf's;
+  /// the text stays one tap away for a reader with no connection.
+  Widget _unavailable(MushafPalette palette) {
+    return GestureDetector(
+      onTap: widget.onBackgroundTapped,
+      behavior: HitTestBehavior.opaque,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.cloud_off, color: palette.onPaperMuted, size: 40),
+              const SizedBox(height: 12),
+              Text(
+                t('mushaf.pageNotLoaded'),
+                textAlign: TextAlign.center,
+                textDirection: AppLocale.direction,
+                style: TextStyle(color: palette.ink, fontSize: 15),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _retry,
+                icon: const Icon(Icons.refresh),
+                label: Text(t('mushaf.retryPage')),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.gold,
+                  foregroundColor: Colors.black,
+                ),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _showText = true),
+                child: Text(
+                  t('mushaf.readAsText'),
+                  style: TextStyle(color: palette.onPaperMuted),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

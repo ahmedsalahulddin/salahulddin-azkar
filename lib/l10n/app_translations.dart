@@ -685,6 +685,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'Tafsirs et traductions',
     'mushaf.tafsirsBundledNote':
         'Al-Muyassar et Al-Mukhtasar sont déjà inclus. Téléchargez le reste pour qu\'ils fonctionnent hors ligne.',
+    'mushaf.pageNotLoaded':
+        'La page du Mushaf ne s\'est pas chargée. Vérifiez votre connexion et réessayez.',
+    'mushaf.retryPage': 'Réessayer',
+    'mushaf.readAsText': 'Lire en texte pour l\'instant',
     'mushaf.tapAyahFirst':
         'Touchez d\'abord un verset pour commencer la récitation à partir de lui',
     'mushaf.theAyah': 'Le verset',
@@ -1821,6 +1825,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'تفاسیر اور تراجم',
     'mushaf.tafsirsBundledNote':
         'المیسر اور المختصر پہلے ہی شامل ہیں۔ باقی کو آف لائن کام کرنے کے لیے ڈاؤن لوڈ کریں۔',
+    'mushaf.pageNotLoaded':
+        'مصحف کا صفحہ لوڈ نہیں ہوا۔ انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
+    'mushaf.retryPage': 'دوبارہ کوشش کریں',
+    'mushaf.readAsText': 'فی الحال متن کے طور پر پڑھیں',
     'mushaf.tapAyahFirst': 'تلاوت شروع کرنے کے لیے پہلے کسی آیت پر دبائیں',
     'mushaf.theAyah': 'آیت',
     'mushaf.theNobleQuran': 'قرآن کریم',
@@ -2942,6 +2950,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'Tafsir dan terjemahan',
     'mushaf.tafsirsBundledNote':
         'At-Tafsir Al-Muyassar dan Al-Mukhtasar sudah tersedia. Unduh sisanya agar berfungsi tanpa internet.',
+    'mushaf.pageNotLoaded':
+        'Halaman Mushaf tidak termuat. Periksa koneksi Anda lalu coba lagi.',
+    'mushaf.retryPage': 'Coba lagi',
+    'mushaf.readAsText': 'Baca sebagai teks dulu',
     'mushaf.tapAyahFirst':
         'Ketuk sebuah ayat terlebih dahulu untuk memulai tilawah dari sana',
     'mushaf.theAyah': 'Ayat',
@@ -4079,6 +4091,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'Tafsir dan terjemahan',
     'mushaf.tafsirsBundledNote':
         'Al-Muyassar dan Al-Mukhtasar sudah disertakan. Muat turun selebihnya supaya berfungsi tanpa Internet.',
+    'mushaf.pageNotLoaded':
+        'Halaman Mushaf tidak dimuatkan. Semak sambungan anda dan cuba lagi.',
+    'mushaf.retryPage': 'Cuba lagi',
+    'mushaf.readAsText': 'Baca sebagai teks buat masa ini',
     'mushaf.tapAyahFirst':
         'Ketik satu ayat dahulu untuk memulakan tilawah daripadanya',
     'mushaf.theAyah': 'Ayat',
@@ -5204,6 +5220,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'तफ़सीरें और तर्जुमे',
     'mushaf.tafsirsBundledNote':
         'अल-मुयस्सर और अल-मुख़्तसर पहले से शामिल हैं। बिना इंटरनेट काम करने के लिए बाक़ी डाउनलोड करें।',
+    'mushaf.pageNotLoaded':
+        'मुसहफ़ का पेज लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।',
+    'mushaf.retryPage': 'फिर कोशिश करें',
+    'mushaf.readAsText': 'अभी टेक्स्ट के रूप में पढ़ें',
     'mushaf.tapAyahFirst': 'तिलावत शुरू करने के लिए पहले किसी आयत पर दबाएँ',
     'mushaf.theAyah': 'आयत',
     'mushaf.theNobleQuran': 'क़ुरआन करीम',
@@ -6325,6 +6345,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'Tefsirler ve mealler',
     'mushaf.tafsirsBundledNote':
         'Muyesser ve Muhtasar tefsirleri zaten dahildir. Diğerlerini internetsiz çalışmaları için indirin.',
+    'mushaf.pageNotLoaded':
+        'Mushaf sayfası yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+    'mushaf.retryPage': 'Tekrar dene',
+    'mushaf.readAsText': 'Şimdilik metin olarak oku',
     'mushaf.tapAyahFirst':
         'Tilavetin oradan başlaması için önce bir ayete dokunun',
     'mushaf.theAyah': 'Ayet',
@@ -7433,6 +7457,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'তাফসীর ও অনুবাদ',
     'mushaf.tafsirsBundledNote':
         'আল-মুয়াসসার ও আল-মুখতাসার আগে থেকেই যুক্ত আছে। বাকিগুলো ইন্টারনেট ছাড়া কাজ করতে ডাউনলোড করুন।',
+    'mushaf.pageNotLoaded':
+        'মুসহাফের পৃষ্ঠা লোড হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+    'mushaf.retryPage': 'আবার চেষ্টা করুন',
+    'mushaf.readAsText': 'আপাতত লেখা হিসেবে পড়ুন',
     'mushaf.tapAyahFirst':
         'তিলাওয়াত সেখান থেকে শুরু করতে প্রথমে একটি আয়াতে চাপুন',
     'mushaf.theAyah': 'আয়াত',
@@ -8545,6 +8573,10 @@ const appTranslations = <String, Map<String, String>>{
     'mushaf.tafsirsAndTranslationsTitle': 'Tafsirori da Fassarori',
     'mushaf.tafsirsBundledNote':
         'Al-Muyassar da Al-Mukhtasar suna tare da app ɗin tuni. Sauke sauran domin su yi aiki ba tare da intanet ba.',
+    'mushaf.pageNotLoaded':
+        'Shafin Mushaf bai buɗe ba. Duba haɗin intanet ɗinka sannan ka sake gwadawa.',
+    'mushaf.retryPage': 'Sake gwadawa',
+    'mushaf.readAsText': 'Karanta a matsayin rubutu yanzu',
     'mushaf.tapAyahFirst': 'Danna aya tukuna don fara tilawa daga gare ta',
     'mushaf.theAyah': 'Aya',
     'mushaf.theNobleQuran': 'Al-Qur\'ani Mai Girma',

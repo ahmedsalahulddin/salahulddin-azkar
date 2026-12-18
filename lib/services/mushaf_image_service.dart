@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Fetches the printed Madinah Mushaf page images and keeps them on disk, so a
@@ -54,11 +56,42 @@ class MushafImageService {
     });
   }
 
-  static Future<File?> _download(int page) async {
+  static http.Client? _client;
+
+  /// The page host's certificate chains to ISRG Root X1, which phones older
+  /// than Android 7.1 do not carry: there every download failed and the
+  /// Mushaf fell back to plain text. Trusting that root here, beside the
+  /// system's own, lets those phones show the printed page too.
+  static Future<http.Client> _http() async {
+    final existing = _client;
+    if (existing != null) return existing;
     try {
-      final res = await http
+      final pem = await rootBundle.load('assets/certs/isrgrootx1.pem');
+      final context = SecurityContext(withTrustedRoots: true)
+        ..setTrustedCertificatesBytes(pem.buffer.asUint8List());
+      return _client = IOClient(HttpClient(context: context));
+    } catch (_) {
+      // Already trusted, or unreadable: the system's own roots will do.
+      return _client = http.Client();
+    }
+  }
+
+  static Future<File?> _download(int page) async {
+    // A slow or dropped connection gets three tries before the page gives up.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) await Future.delayed(Duration(seconds: attempt * 2));
+      final file = await _downloadOnce(page);
+      if (file != null) return file;
+    }
+    return null;
+  }
+
+  static Future<File?> _downloadOnce(int page) async {
+    try {
+      final client = await _http();
+      final res = await client
           .get(Uri.parse(urlFor(page)))
-          .timeout(const Duration(seconds: 25));
+          .timeout(const Duration(seconds: 30));
       if (res.statusCode != 200 || res.bodyBytes.isEmpty) return null;
 
       final file = File('${(await _cacheDir()).path}/page$page.png');

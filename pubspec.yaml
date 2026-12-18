@@ -51,6 +51,7 @@ flutter:
 
   assets:
     - assets/quran/
+    - assets/certs/
     # Directory entries are not recursive, so each tafsir edition is listed.
     - assets/tafsir/muyassar/
     - assets/tafsir/mukhtasar/
